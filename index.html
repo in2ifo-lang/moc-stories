@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOC Stories</title>
+<meta name="description" content="Management of Change, told as an interactive story. One change. Five checks. Before it reaches the plant. English and Arabic.">
+<meta property="og:title" content="MOC Stories · Management of Change">
+<meta property="og:description" content="One change. Five checks. Before it reaches the plant. An interactive story in English and Arabic.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="thumbnail.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0e0e0d; --ink:#f1efe9; --muted:#9a988f; --face:#1b1b19; --card:#191917; --soft:#2a2926; --line:#3a3935; --side:#262523; --side2:#201f1d;
+  --blue:#6aa2ff; --red:#ff5b3f; --ok:#4cc27a;
+  color-scheme:dark; box-sizing:border-box;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f4f2ec; --ink:#151514; --muted:#6f6d66; --face:#ffffff; --card:#ffffff; --soft:#e9e7e0; --line:#cfcdc5; --side:#e4e2db; --side2:#d6d4cc;
+    --blue:#1d5bd6; --red:#e2412a; --ok:#2e9a58; color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f4f2ec; --ink:#151514; --muted:#6f6d66; --face:#ffffff; --card:#ffffff; --soft:#e9e7e0; --line:#cfcdc5; --side:#e4e2db; --side2:#d6d4cc;
+  --blue:#1d5bd6; --red:#e2412a; --ok:#2e9a58; color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font-family:Inter,"IBM Plex Sans Arabic",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=ar] body{font-family:"IBM Plex Sans Arabic",Inter,system-ui,"Geeza Pro",sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden;user-select:none;-webkit-user-select:none;
+  padding-top:env(safe-area-inset-top,0px);background-image:linear-gradient(var(--soft) 1px,transparent 1px),linear-gradient(90deg,var(--soft) 1px,transparent 1px);background-size:24px 24px;background-position:center}
+.bar{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;z-index:10;display:flex;gap:3px}
+.bar i{flex:1;height:3px;border-radius:2px;background:var(--line);overflow:hidden;position:relative}
+.bar i b{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .35s}
+html[dir=rtl] .bar i b{transform-origin:right}
+.bar i.done b{transform:scaleX(1)} .bar i.cur b{transform:scaleX(1);background:var(--blue)}
+.brand{position:absolute;top:calc(28px + env(safe-area-inset-top,0px));inset-inline-start:16px;z-index:11;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.brand span{color:var(--blue)}
+.ctl{position:absolute;top:calc(20px + env(safe-area-inset-top,0px));inset-inline-end:10px;z-index:11;display:flex;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:15px;font-weight:700}
+
+/* the stage: one exploded stack for the whole story */
+#stage{position:absolute;left:0;right:0;top:calc(62px + env(safe-area-inset-top,0px));height:var(--sh,56%);z-index:1;pointer-events:none;overflow:hidden;transition:height .7s cubic-bezier(.65,0,.25,1);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 6%,#000 88%,transparent 100%)}
+#stage svg{width:100%;height:100%;display:block;overflow:visible}
+#cam{transition:transform 1.15s cubic-bezier(.65,0,.25,1)}
+.face{fill:var(--face);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round;transition:fill .4s,stroke .4s,opacity .4s}
+.s1{fill:var(--side);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round;transition:opacity .4s}
+.s2{fill:var(--side2);stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round;transition:opacity .4s}
+.edge{fill:none;stroke:var(--ink);stroke-width:1.1;stroke-linejoin:round;transition:stroke .35s,stroke-width .35s}
+.guide{stroke:var(--line);stroke-width:.8;stroke-dasharray:2 3;transition:opacity .6s}
+.axis{stroke:var(--blue);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.2s}
+.drop{stroke:var(--red);stroke-width:2.6;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s .6s}
+.sk{transition:transform .8s cubic-bezier(.2,1.2,.4,1),opacity .6s}
+.sk .cdone{opacity:0;transition:opacity .6s .3s}
+.sk.done .cdone,.sk.cur .cdone,.sk.pass .cdone{opacity:1}
+.sk.hid{opacity:0}
+.sk.ghost .face,.sk.ghost .s1,.sk.ghost .s2{fill:transparent;stroke:var(--muted);stroke-dasharray:3 3}
+.sk.ghost .edge{stroke:var(--muted);stroke-dasharray:3 3}
+.sk.ghost .content{opacity:0}
+.sk.miss .edge{stroke:var(--red);stroke-dasharray:none;stroke-width:2}
+.sk.miss .face{fill:var(--red);fill-opacity:.08}
+.sk.cur .edge,.sk.pass .edge{stroke:var(--blue);stroke-width:2.4}
+.sk.dim{opacity:.35}
+.lab .ld{fill:var(--ink)} .lab .ll{stroke:var(--ink);stroke-width:.8;fill:none}
+.lab .ln{fill:var(--face);stroke:var(--ink);stroke-width:1.1;transition:fill .3s,stroke .3s}
+.lab .lt{font-size:10px;font-weight:800;fill:var(--ink)}
+.lab .lx{font-size:14px;font-weight:800;fill:var(--muted);font-family:Inter,"IBM Plex Sans Arabic",system-ui,sans-serif;transition:fill .3s}
+.sk.cur .lx,.sk.done .lx,.sk.pass .lx{fill:var(--ink)}
+.sk.cur .ln,.sk.pass .ln{fill:var(--blue);stroke:var(--blue)} .sk.cur .lt,.sk.pass .lt{fill:#fff}
+.sk.done .ln{fill:var(--ink)} .sk.done .lt{fill:var(--bg)}
+.sk.miss .lx{fill:var(--red)} .sk.miss .ln{stroke:var(--red)} .sk.miss .lt{fill:var(--red)}
+#base .rx{fill:var(--face);stroke:currentColor;stroke-width:1.3}
+#base .r5{transition:stroke .4s,opacity .4s}
+#base.crack .r5{stroke:var(--red)} #base .ck{opacity:0;transition:opacity .4s} #base.crack .ck{opacity:1}
+#base.gone .r5{stroke-dasharray:3 3;stroke:var(--muted)} #base.gone .ck{opacity:0}
+#base .pipe{fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s .4s,stroke .3s}
+#base.pipe .pipe{stroke-dashoffset:0} #base.boom .pipe{stroke:var(--red)}
+#base .bm{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.2)}
+#base.boom .bm{opacity:1;transform:scale(1);transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .15s}
+#base.boom .face{fill:var(--red);fill-opacity:.14}
+#base .flixArt,#base .siteArt{transition:opacity .6s}
+#base:not(.flix) .flixArt{opacity:0} #base.flix .siteArt{opacity:0}
+#base .lamp{fill:var(--face);stroke:var(--ink);stroke-width:.8;transition:fill .3s}
+#base.ok .lamp{fill:var(--ok)} #base.bad .lamp{fill:var(--red)}
+#base.ok .lx{fill:var(--ok)} #base.bad .lx,#base.boom .lx{fill:var(--red)}
+#dot,#dotG{opacity:0}
+.acc-f{fill:var(--red)} .acc-s{stroke:var(--red);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.acc-bf{fill:var(--blue)} .acc-bs{stroke:var(--blue);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.acc-gf{fill:var(--ok)} .acc-gs{stroke:var(--ok);fill:none;stroke-linecap:round;stroke-linejoin:round}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20}
+.flash.go{animation:fl .5s ease-out} @keyframes fl{0%{opacity:.85}100%{opacity:0}}
+.shake{animation:sh .6s} @keyframes sh{20%{transform:translate(-6px,3px)}40%{transform:translate(5px,-4px)}60%{transform:translate(-4px,2px)}80%{transform:translate(3px,-1px)}}
+
+/* text */
+.sl{position:absolute;left:0;right:0;bottom:0;top:calc(62px + env(safe-area-inset-top,0px) + var(--sh,56%));padding:6px 22px calc(46px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .45s,transform .45s,top .7s cubic-bezier(.65,0,.25,1)}
+.sl.on{opacity:1;pointer-events:auto;transform:none}
+.kick{font-size:13px;font-weight:800;letter-spacing:.06em;color:var(--blue);margin:0 0 8px}
+.big{font-size:clamp(25px,7.4vw,34px);line-height:1.15;font-weight:900;letter-spacing:-.015em;margin:0}
+html[lang=ar] .big{letter-spacing:0;line-height:1.35}
+.sub{font-size:16.5px;line-height:1.5;color:var(--muted);margin:10px 0 0}
+.red{color:var(--red)} .grn{color:var(--ok)} .blu{color:var(--blue)}
+.tapHint{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted);z-index:9;transition:opacity .4s;pointer-events:none}
+.tapHint span{display:inline-block;animation:nud 1.6s ease-in-out infinite}
+@keyframes nud{50%{transform:translateX(6px)}} html[dir=rtl] .tapHint span{animation-name:nudR} @keyframes nudR{50%{transform:translateX(-6px)}}
+.zone{position:absolute;top:60px;bottom:0;z-index:5} .zone.prev{inset-inline-start:0;width:30%} .zone.next{inset-inline-end:0;width:70%}
+.btn{min-height:56px;border-radius:16px;border:0;font-size:17px;font-weight:800}
+.pri{background:var(--blue);color:#fff} .sec{background:var(--soft);color:var(--ink)} .inv{background:var(--ink);color:var(--bg)}
+.gtop{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.gq{font-size:13px;font-weight:700;color:var(--muted)}
+.gt{font-size:22px;line-height:1.25;font-weight:900;margin:2px 0 10px}
+.gb{display:flex;gap:10px;margin-top:auto}
+.gb .btn{flex:1}
+.verdict{display:none} .verdict.on{display:block}
+.verdict .tag{display:inline-block;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:99px;color:#fff;margin-bottom:4px}
+.verdict b{display:block;font-size:17px} .verdict p{margin:3px 0 0;font-size:15px;line-height:1.5}
+.score{font-size:clamp(46px,15vw,72px);font-weight:900;line-height:1}
+.quote{border-inline-start:4px solid var(--red);padding-inline-start:12px;font-size:17px;font-weight:800;line-height:1.4;margin:12px 0 0}
+.quote span{display:block;color:var(--ok)}
+.row2{display:flex;gap:10px;margin-top:auto;padding-top:14px} .row2 .btn{flex:1;min-height:50px;font-size:15px}
+.dots{display:flex;gap:6px;margin-top:8px} .dots i{width:11px;height:11px;border-radius:50%;background:var(--line)} .dots i.ok{background:var(--ok)} .dots i.no{background:var(--red)}
+/* history years */
+.yr{font-size:clamp(40px,12vw,56px);font-weight:900;line-height:1;color:var(--blue);margin:0 0 8px;letter-spacing:-.02em}
+
+/* examples */
+.amb{color:#d39a2c}
+.exList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;overflow:auto;padding-bottom:4px}
+.exb{text-align:start;border:1.3px solid var(--line);background:var(--card);border-radius:14px;padding:10px 11px;min-height:66px;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
+.exb b{font-size:13.5px;line-height:1.25} .exb small{font-size:11.5px;font-weight:700}
+.exb.on{border-color:var(--blue)}
+.sl.ex{overflow-y:auto}
+.xl{list-style:none;padding:0;margin:8px 0 0}
+.xl li{display:flex;gap:10px;font-size:15px;line-height:1.4;padding:7px 0;border-bottom:1px solid var(--soft)}
+.xl li.hd{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);border:0;padding:8px 0 0}
+.xl .m{flex:none;width:16px;text-align:center;font-weight:900}
+.xl .xc{display:block;color:var(--ok);font-weight:700;font-size:14px;margin-top:2px}
+.note{border:1.3px dashed var(--blue);border-radius:12px;padding:9px 12px;margin-top:12px;font-size:14px;line-height:1.45} .note b{color:var(--blue)}
+.warn{border-inline-start:4px solid var(--red);padding:4px 0 4px 12px;margin-top:12px;font-size:15px;line-height:1.5} html[dir=rtl] .warn{padding:4px 12px 4px 0} .warn b{color:var(--red)}
+@media (prefers-reduced-motion: reduce){ .sl,#cam,.sk,#stage,.axis,.drop,#base .pipe{transition:none} .tapHint span{animation:none} .flash.go,.shake{animation:none} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bar" id="bar"></div>
+  <div class="brand" id="brand"></div>
+  <div class="ctl"><button id="bSnd" aria-label="Sound">🔇</button><button id="bLang" aria-label="Language"></button></div>
+  <div id="stage"><svg viewBox="0 0 360 560" preserveAspectRatio="xMidYMin meet" aria-hidden="true"><g id="cam"></g></svg></div>
+  <div id="slides"></div>
+  <div class="zone prev" id="zPrev"></div><div class="zone next" id="zNext"></div>
+  <div class="tapHint" id="tapHint"><span></span></div>
+  <div class="flash" id="flash"></div>
+</div>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AD = n => String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const F = 'font-family="Inter,system-ui,sans-serif"';
+  function formDrawing(){
+    let b = `<rect x="6" y="5" width="128" height="7" fill="currentColor" fill-opacity=".9"/>
+      <rect x="6" y="5" width="128" height="48" fill="none" stroke="currentColor" stroke-width="1"/>`;
+    [18, 26, 34, 42].forEach((y, k) => {
+      b += `<rect x="10" y="${y}" width="22" height="2.2" fill="currentColor" fill-opacity=".55"/>
+            <rect x="36" y="${y - 1.2}" width="${[70, 54, 80, 40][k]}" height="4.4" fill="none" stroke="currentColor" stroke-width=".7"/>`;
+    });
+    const a = `<path class="acc-bs" d="M38 19.5 h${[60, 0][0]}" stroke-width="1.6"/>
+      <path class="acc-bs" d="M38 27.5 h40" stroke-width="1.6"/>
+      <path class="acc-bs" d="M38 35.5 h66" stroke-width="1.6"/>
+      <rect class="acc-bs" x="118" y="38" width="10" height="10" stroke-width="1.1"/>
+      <path class="acc-gs" d="M120 43 l2.5 2.5 l5 -6" stroke-width="1.5"/>`;
+    return {b, a};
+  }
+  function riskDrawing(n){
+    let b = '';
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++){
+      const sc = (4 - r) + c;
+      b += `<rect x="${8 + c*9.5}" y="${6 + r*9.5}" width="8" height="8" fill="currentColor" fill-opacity="${(0.1 + sc/8*0.8).toFixed(2)}"/>`;
+    }
+    const wid = [34, 26, 40, 30, 22];
+    let a = `<rect class="acc-s" x="45" y="5" width="10" height="10" stroke-width="1.2"/>
+      <path class="acc-bs" d="M47 14 L26.5 34" stroke-width="1" stroke-dasharray="2 1.6"/>
+      <circle class="acc-gs" cx="21.5" cy="38.5" r="5.4" stroke-width="1.2"/>`;
+    const rows = Math.max(1, Math.min(5, n));
+    for (let k = 0; k < rows; k++){
+      const y = 8 + k * 10;
+      b += `<rect x="64" y="${y}" width="4.4" height="4.4" fill="none" stroke="currentColor" stroke-width=".9"/>
+            <rect x="72" y="${y + 0.9}" width="${wid[k]}" height="2.6" fill="currentColor"/>`;
+      a += `<rect class="acc-f" x="65.2" y="${y + 1.2}" width="2" height="2"/>
+            <rect class="acc-gf" x="${72 + wid[k] + 3}" y="${y + 0.9}" width="12" height="2.6"/>`;
+    }
+    return {b, a};
+  }
+  function approvalDrawing(n){
+    let b = '', a = '';
+    const k = Math.max(1, Math.min(4, n)), w = 128 / k;
+    for (let i = 0; i < k; i++){
+      const x = 6 + i * w, sw = Math.min(36, w - 6);
+      b += `<path d="M${x + 2} 28 c3 -9 6 6 9 -3 s5 -7 8 1 s4 3 ${Math.max(4, sw - 21)} -5" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/>
+        <rect x="${x}" y="33" width="${sw}" height=".8" fill="currentColor"/>
+        <rect x="${x}" y="37.5" width="${sw * .6}" height="2.4" fill="currentColor"/>`;
+      a += `<circle class="acc-gs" cx="${x + sw - 4}" cy="11" r="4" stroke-width="1"/>
+        <path class="acc-gs" d="M${x + sw - 6} 11.1 l1.4 1.5 l2.8 -3" stroke-width="1.1"/>`;
+    }
+    a += `<rect class="acc-bs" x="6" y="45" width="40" height="7" stroke-width=".8"/><rect class="acc-bf" x="9" y="47.6" width="30" height="1.8"/>`;
+    return {b, a};
+  }
+  function updateDrawing(nd, nt){
+    let b = '', a = '';
+    const docs = Math.max(1, Math.min(3, nd));
+    for (let i = 0; i < docs; i++){
+      const dx = 6 + i * 25;
+      b += `<path d="M${dx} 6 H${dx + 16} L${dx + 21} 11 V50 H${dx} Z" fill="none" stroke="currentColor" stroke-width="1"/>
+        <path d="M${dx + 16} 6 V11 H${dx + 21}" fill="none" stroke="currentColor" stroke-width="1"/>`;
+      [17, 22, 32, 37, 42].forEach((y, k) => b += `<rect x="${dx + 3}" y="${y}" width="${[14, 11, 13, 9, 12][k]}" height="1.8" fill="currentColor"/>`);
+      a += `<rect class="acc-bf" x="${dx + 3}" y="27" width="15" height="1.8"/>`;
+    }
+    const ppl = Math.max(1, Math.min(6, nt * 2));
+    for (let i = 0; i < ppl; i++){
+      const cx = 92 + (i % 3) * 16, cy = 15 + Math.floor(i / 3) * 22;
+      b += `<circle cx="${cx}" cy="${cy}" r="3.4" fill="currentColor"/>
+        <path d="M${cx - 6} ${cy + 13} Q${cx} ${cy + 2.5} ${cx + 6} ${cy + 13} Z" fill="currentColor"/>`;
+      a += `<path class="acc-gs" d="M${cx + 4.5} ${cy - 3} l1.2 1.2 l2.4 -2.8" stroke-width="1.1"/>`;
+    }
+    return {b, a};
+  }
+  function pssrDrawing(n){
+    let b = '', a = '';
+    const k = Math.max(1, Math.min(10, n));
+    const wid = [40, 30, 46, 26, 36, 38, 46, 28, 42, 24];
+    for (let i = 0; i < k; i++){
+      const xc = i < 5 ? 8 : 74, y = 8 + (i % 5) * 9.5;
+      b += `<rect x="${xc}" y="${y}" width="5.5" height="5.5" fill="none" stroke="currentColor" stroke-width="1"/>
+        <rect x="${xc + 9}" y="${y + 1.6}" width="${wid[i]}" height="2.4" fill="currentColor"/>`;
+      a += `<path class="acc-gs" d="M${xc + 1.1} ${y + 2.9} l1.6 1.6 l3 -3.4" stroke-width="1.2"/>`;
+    }
+    return {b, a};
+  }
+
+const STR = {
+  en: {
+    brand: 'MOC · <span>STORIES</span>', lang: 'ع', tap: 'Tap to continue →', site: 'YOUR SITE', flix: 'FLIXBOROUGH', skipped: '✕',
+    steps: [['Request', 'Write down what changes, where, why and for how long.'], ['Risk review', 'Find the new hazards. Agree how to control each one.'], ['Approval', 'The people who own the risk sign. Sometimes with conditions, like a time limit.'], ['Update & train', 'Fix the drawings and procedures. Train everyone it affects.'], ['PSSR', 'Pre-startup safety review: walk the job before it goes live.']],
+    stepWord: n => `Step ${n} of 5`,
+    t: {
+      hook: ['Management of Change · since 1974', 'What happens when you change one part of a plant without checking?', 'Follow one change.'],
+      rise: ['Management of Change (MOC)', 'Every change should pass five checks before it reaches the plant.', 'Five layers between a change and the people it can hurt.'],
+      complete: ['', 'Five checks. Then the change goes live.', 'Even the small or “temporary” ones.'],
+      turn: ['1 June 1974 · Flixborough, UK', 'Now see what happens when they’re skipped.', ''],
+      f0: ['', 'A chemical plant. Six reactors in a row.', ''],
+      f1: ['', 'Reactor 5 <span class="red">cracked.</span>', 'They took it out to repair it.'],
+      f2: ['', 'To keep running, they fitted a <span class="blu">temporary pipe.</span>', 'Straight from reactor 4 to reactor 6.'],
+      f3: ['', 'No checks at all. <span class="red">The change went straight to the plant.</span>', ''],
+      f4: ['', 'Two months later, <span class="red">the pipe failed.</span>', 'A vapour cloud exploded. 28 people died.'],
+      f5: ['', 'One change. Five missing checks.', 'That’s why every change goes through the stack.'],
+      h74: ['1974', 'Flixborough changed the industry.', 'The question became: how did one change reach the plant unchecked?', 1],
+      h75: ['1975', 'The inquiry found the change was never properly designed or reviewed.', 'And there was no formal procedure for reviewing plant changes.', 1],
+      h92: ['1992', 'MOC becomes a legal requirement in the US.', 'OSHA’s Process Safety Management standard, for high-hazard processes.', 1],
+      hNow: ['Today', 'Every change, everywhere.', 'Equipment, chemicals, procedures, software, people.', 1]
+    },
+    ex: {pickK: 'Real changes', pickB: 'Walk a real change through the five layers.', pickS: 'Pick one.', change: n => `Change ${n} of 8`, done: 'Ready for startup.', skipL: 'If it had skipped MOC:', another: 'Another change', start: 'From the start', inKind: 'May not need a full MOC', arrow: '→',
+          ls: {req: 'What the request says', haz: 'Hazard → control', who: 'Who signs', cond: 'Condition', docs: 'Documents updated', train: 'Training', pssr: 'Checked before startup'},
+          ty: {equipment: 'Equipment', people: 'People', chemical: 'Chemical', process: 'Process', software: 'Software'}, rk: {low: 'Low risk', medium: 'Medium risk', high: 'High risk'}},
+    gIntro: ['Your turn.', '8 real changes. Send each one through the stack, or straight to the plant.', 'Start'],
+    g: {q: 'Does this change need MOC?', yes: 'Needs MOC', no: 'Straight to plant', ok: 'Correct', bad: 'Not quite', ansY: 'Needs MOC', ansN: 'No full MOC', next: 'Next change →', score: 'See your score →', of: (i, n) => `${i} / ${n}`},
+    cards: [
+      ['Replace a light bulb with the identical bulb', false, 'Same bulb, same fitting: that’s normal maintenance. Just make sure it really is identical.'],
+      ['Larger pump on Line 3', true, 'A bigger pump pushes more pressure into pipes and seals built for the old one.'],
+      ['Night shift: 3 operators to 2', true, 'Fewer people changes who can respond in an emergency. Changes to people count.'],
+      ['Same-model valve replacement', false, 'Same model, same rating: a replacement in kind. Isolation, permit and testing still apply.'],
+      ['High-temp alarm raised 10°C', true, 'Moving an alarm 10°C later cuts the time operators have to react.'],
+      ['New cleaning chemical supplier', true, 'A new product can react with what’s already on site or need different PPE.'],
+      ['Control system software update', true, 'New logic can change an interlock that nobody notices until it matters.'],
+      ['Temporary bypass during a repair', true, 'This is Flixborough. A temporary change needs the full review, plus an end date.']
+    ],
+    sc: {got: (n, t) => `You got ${n} of ${t}.`, c: ['The small ones are the tricky ones. Try again.', 'Strong. Watch the small changes.', 'Perfect. You think like an MOC reviewer.'], q1: 'A change is not safe because it is small.', q2: 'It is safe when its consequences are understood and controlled.', again: 'Play again', start: 'From the start'}
+  },
+  ar: {
+    brand: 'إدارة التغيير · <span>قصص</span>', lang: 'EN', tap: 'اضغط عشان تكمل ←', site: 'موقعك', flix: 'فليكسبورو', skipped: '✕',
+    steps: [['الطلب', 'اكتب إيش يتغير، وفين، وليش، وكم مدته.'], ['تقييم المخاطر', 'حدد المخاطر الجديدة، واتفقوا كيف تتحكمون في كل وحدة.'], ['الموافقة', 'اللي مسؤولين عن المخاطر يوقعون، وأحياناً بشروط مثل مدة محددة.'], ['التحديث والتدريب', 'عدّل الرسومات والإجراءات، ودرّب كل اللي يأثر عليهم.'], ['قبل التشغيل', 'مراجعة السلامة قبل التشغيل: امشِ على الشغل قبل ما يبدأ.']],
+    stepWord: n => `المرحلة ${AD(n)} من ٥`,
+    t: {
+      hook: ['إدارة التغيير · من سنة ١٩٧٤', 'إيش يصير لو غيّرت جزء من مصنع بدون ما تراجع؟', 'تابع تغيير واحد.'],
+      rise: ['إدارة التغيير (MOC)', 'أي تغيير لازم يمر بخمس مراجعات قبل ما يوصل للمصنع.', 'خمس طبقات بين التغيير والناس اللي ممكن يأذيهم.'],
+      complete: ['', 'خمس مراجعات. بعدها التغيير يشتغل.', 'حتى التغييرات الصغيرة أو «المؤقتة».'],
+      turn: ['١ يونيو ١٩٧٤ · فليكسبورو، بريطانيا', 'طيب، شوف إيش يصير لما تنتجاوز.', ''],
+      f0: ['', 'مصنع كيماويات. ست مفاعلات ورا بعض.', ''],
+      f1: ['', 'المفاعل الخامس <span class="red">تشقق.</span>', 'شالوه عشان يصلحونه.'],
+      f2: ['', 'وعشان يكمل الشغل، ركبوا <span class="blu">أنبوب مؤقت.</span>', 'من المفاعل الرابع للسادس على طول.'],
+      f3: ['', 'بدون أي مراجعة. <span class="red">التغيير راح على طول للمصنع.</span>', ''],
+      f4: ['', 'بعد شهرين، <span class="red">الأنبوب انهار.</span>', 'سحابة بخار انفجرت، و٢٨ شخص ماتوا.'],
+      f5: ['', 'تغيير واحد. خمس مراجعات ناقصة.', 'عشان كذا كل تغيير لازم يمر بالطبقات.'],
+      h74: ['١٩٧٤', 'فليكسبورو غيّرت الصناعة.', 'والسؤال صار: كيف وصل تغيير واحد للمصنع بدون فحص؟', 1],
+      h75: ['١٩٧٥', 'التحقيق لقى إن التغيير ما انصمم ولا انراجع صح.', 'وما كان فيه إجراء رسمي لمراجعة التغييرات في المصنع.', 1],
+      h92: ['١٩٩٢', 'إدارة التغيير تصير متطلب قانوني في أمريكا.', 'ضمن معيار إدارة سلامة العمليات (PSM) من OSHA، للعمليات عالية الخطورة.', 1],
+      hNow: ['اليوم', 'كل تغيير، في كل مكان.', 'المعدات، المواد الكيميائية، الإجراءات، البرامج، الناس.', 1]
+    },
+    ex: {pickK: 'تغييرات حقيقية', pickB: 'خذ تغيير حقيقي ومرّه على الخمس طبقات.', pickS: 'اختار واحد.', change: n => `التغيير ${AD(n)} من ٨`, done: 'جاهز للتشغيل.', skipL: 'لو تجاوز إدارة التغيير:', another: 'تغيير ثاني', start: 'من البداية', inKind: 'ممكن ما يحتاج إدارة تغيير كاملة', arrow: '←',
+          ls: {req: 'إيش مكتوب في الطلب', haz: 'الخطر ← التحكم', who: 'مين وقّع', cond: 'الشرط', docs: 'المستندات اللي تحدّثت', train: 'التدريب', pssr: 'اللي انفحص قبل التشغيل'},
+          ty: {equipment: 'معدات', people: 'أشخاص', chemical: 'مواد كيميائية', process: 'عملية', software: 'برمجيات'}, rk: {low: 'خطورة منخفضة', medium: 'خطورة متوسطة', high: 'خطورة عالية'}},
+    gIntro: ['دورك.', '٨ تغييرات حقيقية. ودّ كل وحدة عبر الطبقات، أو على طول للمصنع.', 'ابدأ'],
+    g: {q: 'هل التغيير هذا يحتاج إدارة تغيير؟', yes: 'يحتاج', no: 'على طول للمصنع', ok: 'صح', bad: 'مو بالضبط', ansY: 'يحتاج إدارة تغيير', ansN: 'ما يحتاج إدارة تغيير كاملة', next: 'التغيير الجاي ←', score: 'شوف نتيجتك ←', of: (i, n) => `${AD(i)} / ${AD(n)}`},
+    cards: [
+      ['تبديل لمبة بنفس اللمبة بالضبط', false, 'نفس اللمبة ونفس القاعدة: هذي صيانة عادية. بس تأكد إنها فعلاً نفسها.'],
+      ['مضخة أكبر في الخط ٣', true, 'مضخة أكبر تدفع ضغط أكثر على أنابيب وسدادات انصممت للقديمة.'],
+      ['الشفت الليلي من ٣ مشغلين إلى ٢', true, 'عدد أقل يغيّر مين يقدر يستجيب وقت الطوارئ. تغيير الناس يحسب.'],
+      ['تبديل صمام بنفس الموديل', false, 'نفس الموديل ونفس التصنيف: استبدال بنفس المواصفات. العزل والتصريح والاختبار لازم برضو.'],
+      ['رفع إنذار الحرارة ١٠ درجات', true, 'تأخير الإنذار ١٠ درجات يقلل الوقت اللي عند المشغلين يتصرفون فيه.'],
+      ['مورّد جديد لمادة التنظيف', true, 'المنتج الجديد ممكن يتفاعل مع الموجود في الموقع أو يحتاج معدات حماية مختلفة.'],
+      ['تحديث برنامج نظام التحكم', true, 'منطق جديد ممكن يغيّر قفل آلي محد ينتبه له إلا وقت الحاجة.'],
+      ['خط تجاوز مؤقت وقت الصيانة', true, 'هذي فليكسبورو بالضبط. التغيير المؤقت يحتاج مراجعة كاملة، وتاريخ انتهاء.']
+    ],
+    sc: {got: (n, t) => `جبت ${AD(n)} من ${AD(t)}.`, c: ['الصغيرة هي اللي تخدع. جرّب مرة ثانية.', 'قوي. انتبه للتغييرات الصغيرة.', 'ممتاز. تفكر مثل مراجع إدارة تغيير.'], q1: 'التغيير ما يصير آمن لأنه صغير.', q2: 'يصير آمن لما نفهم نتايجه ونتحكم فيها.', again: 'العب مرة ثانية', start: 'من البداية'}
+  }
+};
+
+/* ---------- the stack ---------- */
+const C = .8660254, S = .5, L = 140, W = 58, OX = 14;
+const A = [OX, 0], B = [OX + L*C, L*S], CR = [B[0] + W*C, B[1] - W*S], D = [OX + W*C, -W*S];
+const CEN = [OX + (L/2)*C + (W/2)*C, (L/2)*S - (W/2)*S];
+const MAT = `matrix(${C},${S},${-C},${S},${D[0]},${D[1]})`, FM = `matrix(${C},${S},0,1,${A[0]},${A[1]})`;
+const SY = [58, 136, 214, 292, 370, 456];
+const pt = a => a.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+const dn = (p, t) => [p[0], p[1] + t];
+function slab(t){ return `<polygon class="s1" points="${pt([A, B, dn(B, t), dn(A, t)])}"/><polygon class="s2" points="${pt([B, CR, dn(CR, t), dn(B, t)])}"/><polygon class="face" points="${pt([A, B, CR, D])}"/>`; }
+function lab(i){ return `<g class="lab"><circle class="ld" cx="${CR[0]}" cy="${CR[1]}" r="1.8"/><path class="ll" d="M${CR[0]} ${CR[1]} H${CR[0] + 11}"/>${i < 5 ? `<circle class="ln" cx="${CR[0] + 21}" cy="${CR[1]}" r="9.5"/><text class="lt" x="${CR[0] + 21}" y="${CR[1] + 3.6}" text-anchor="middle" ${F}>${i + 1}</text>` : `<rect class="ln" x="${CR[0] + 14}" y="${CR[1] - 6}" width="12" height="12"/>`}<text class="lx" id="lx${i}" x="${CR[0] + 36}" y="${CR[1] + 5}"></text></g>`; }
+function build(){
+  const dr = [formDrawing(), riskDrawing(4), approvalDrawing(3), updateDrawing(3, 1), pssrDrawing(8)];
+  let g = '';
+  [A, D, CR, B].forEach(P => g += `<line class="guide" x1="${P[0]}" y1="${SY[0] + P[1]}" x2="${P[0]}" y2="${SY[5] + P[1]}"/>`);
+  g += `<line class="axis" id="axis" pathLength="1" x1="${CEN[0]}" y1="${SY[0] + CEN[1]}" x2="${CEN[0]}" y2="${SY[5] + CEN[1]}"/>`;
+  g += `<line class="drop" id="drop" pathLength="1" x1="${CEN[0]}" y1="${SY[0] + CEN[1] - 30}" x2="${CEN[0]}" y2="${SY[5] + CEN[1]}"/>`;
+  // base = the plant
+  const rx = [16, 37.6, 59.2, 80.8, 102.4, 124];
+  let flix = '';
+  rx.forEach((x, i) => flix += `<circle class="rx${i === 4 ? ' r5' : ''}" cx="${x}" cy="32" r="8"/>`);
+  flix += `<path class="ck" d="M99 26 l4 4 l-3 4 l4 4" style="fill:none;stroke:var(--red);stroke-width:1.6"/>`;
+  flix += `<path class="pipe" pathLength="1" d="M85 26 L89 12 H120 L122 25"/>`;
+  flix += `<polygon class="bm" style="fill:var(--red)" points="102,2 106,12 117,10 110,18 117,26 106,23 102,34 98,23 87,26 94,18 87,10 98,12"/>`;
+  let lamps = ''; [100, 111, 122, 133].forEach(x => lamps += `<circle class="lamp" cx="${x}" cy="8" r="3.4"/>`);
+  let h = `<g class="sk" id="base" style="transform:translate(0px,${SY[5]}px)">${slab(16)}<g transform="${MAT}" style="color:var(--ink)"><g class="flixArt">${flix}</g><text class="siteArt" id="siteT" x="70" y="34" text-anchor="middle" font-size="13" font-weight="800" letter-spacing="2" fill="currentColor" ${F}></text></g><polygon class="edge" points="${pt([A, B, CR, D])}"/><g transform="${FM}">${lamps}</g>${lab(5)}</g>`;
+  for (let i = 4; i >= 0; i--){
+    h += `<g class="sk" id="sk${i}" style="transform:translate(0px,${SY[i]}px)">${slab(5)}<g transform="${MAT}" class="content" id="skc${i}"><g style="color:var(--line)">${dr[i].b}</g><g class="cdone" style="color:var(--ink)">${dr[i].b}${dr[i].a}</g></g><polygon class="edge" points="${pt([A, B, CR, D])}"/>${lab(i)}</g>`;
+  }
+  h += `<circle id="dotG" r="16" style="fill:var(--blue);fill-opacity:.25"/><circle id="dot" r="7" style="fill:var(--blue)"/>`;
+  $('cam').innerHTML = g + h;
+}
+let lang = 'en', T = STR.en;
+function labels(miss){
+  for (let i = 0; i < 6; i++){
+    const t = $('lx' + i);
+    t.textContent = i < 5 ? (miss === true ? T.steps[i][0] + ' ' + T.skipped : T.steps[i][0]) : (miss ? T.flix : T.site);
+    const x0 = CR[0] + 36;
+    t.setAttribute('text-anchor', 'start'); t.setAttribute('x', x0);
+    if (lang === 'ar'){ let w = 0; try { w = t.getComputedTextLength(); } catch(e){} t.setAttribute('text-anchor', 'middle'); t.setAttribute('x', (x0 + w / 2).toFixed(1)); }
+  }
+  $('siteT').textContent = T.site;
+}
+
+/* ---------- examples data ---------- */
+const EX = {"en": [{"title": "Larger pump on Line 3", "type": "equipment", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "A higher-capacity pump raises flow and pressure in pipework, seals and equipment designed for the old pump.", "request": ["Old and new pump data: flow, head, power", "Why the change, and which lines it feeds", "Installation plan and isolation points"], "hazards": [{"hazard": "Downstream pressure above pipe or vessel rating", "control": "Check design pressure; add relief or limit pump speed"}, {"hazard": "Motor and cable overload", "control": "Confirm electrical supply and protection settings"}, {"hazard": "More vibration and noise", "control": "Check the foundation and add vibration monitoring"}, {"hazard": "Hot work and lifting during installation", "control": "Permit to work, lift plan and gas testing"}], "approvers": [{"role": "Mechanical engineer", "why": "Pump and piping design"}, {"role": "Electrical engineer", "why": "Motor supply and protection"}, {"role": "Operations supervisor", "why": "Operating limits"}], "conditions": [], "documents": ["P&ID and pump datasheet", "Operating procedure with new limits", "Maintenance plan for the new pump"], "training": ["Operators on new start-up and flow limits"], "pssr": ["Downstream pressure ratings verified", "Motor protection set and tested", "Rotation direction checked", "Coupling guard fitted", "Vibration baseline recorded"], "ifSkipped": "Extra pressure could burst a downstream line or seal and release process fluid."}, {"title": "Night shift: 3 operators to 2", "type": "people", "risk": "high", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "Fewer operators means less capacity for routine rounds, emergencies and rescue at night.", "request": ["Each operator’s tasks now and after the change", "Why the change, and from when", "Emergency roles the third person used to cover"], "hazards": [{"hazard": "No one free to respond while the other handles an upset", "control": "Re-check emergency roles and add call-out support"}, {"hazard": "Confined space or rescue tasks need three people", "control": "Ban those tasks at night or bring extra staff"}, {"hazard": "Fatigue from extra workload", "control": "Review rounds and automate checks where possible"}, {"hazard": "Lone working in remote areas", "control": "Lone worker checks and radios"}], "approvers": [{"role": "Operations manager", "why": "Owns staffing and workload"}, {"role": "HSE", "why": "Emergency response and lone working"}, {"role": "HR", "why": "Contracts and working hours"}], "conditions": ["Review after 3 months using incident and near-miss data"], "documents": ["Shift roster and job descriptions", "Emergency response plan", "Lone worker procedure"], "training": ["Night operators on new roles, plus an emergency drill"], "pssr": ["Emergency drill done with two operators", "Night call-out support tested", "Radios and lone worker checks working", "Task list updated in the control room"], "ifSkipped": "In a night emergency, two people can’t do the work of three, and the response is delayed."}, {"title": "New cleaning chemical supplier", "type": "chemical", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "A different product can react with other chemicals, damage materials, or need different protection.", "request": ["Product name and safety data sheet (SDS)", "Where and how it will be used and stored", "Quantity kept on site"], "hazards": [{"hazard": "Reacts with chemicals already in use", "control": "Check compatibility using the SDS"}, {"hazard": "Attacks seals, gaskets or coatings", "control": "Confirm material compatibility with the supplier"}, {"hazard": "Needs different PPE or ventilation", "control": "Update the risk assessment and PPE"}, {"hazard": "Stored in the wrong place", "control": "Store away from incompatible materials"}], "approvers": [{"role": "HSE / industrial hygiene", "why": "Health hazards and PPE"}, {"role": "Process or maintenance engineer", "why": "Material compatibility"}, {"role": "Area supervisor", "why": "Use and storage"}], "conditions": [], "documents": ["SDS file and chemical register", "Cleaning procedure", "Spill response plan"], "training": ["Cleaning staff on new hazards, PPE and spill response"], "pssr": ["SDS available at the point of use", "Correct labels on every container", "Right PPE in stock", "Spill kit suits the new product"], "ifSkipped": "Mixing the new product with an old one could release toxic gas in an enclosed space."}, {"dur": "temporary", "title": "Temporary bypass, Unit 2", "type": "equipment", "risk": "high", "inKind": false, "inKindNote": "", "summary": "A bypass around the control valve keeps the line running during valve repair, but it changes the pressure boundary.", "request": ["Exact route, pipe class and valves of the bypass", "Why it’s needed and how long it will stay", "Who operates it and how it’s isolated"], "hazards": [{"hazard": "Bypass pipe rated below line pressure", "control": "Use pipe and fittings rated for the full line class"}, {"hazard": "No overpressure protection on the bypass", "control": "Add a relief valve sized for the blocked-in case"}, {"hazard": "Wrong valve sequence during switchover", "control": "Write a step-by-step switchover procedure"}, {"hazard": "“Temporary” bypass left in place", "control": "Set an end date and a removal owner"}], "approvers": [{"role": "Process engineer", "why": "Owns the design and pressure rating"}, {"role": "HSE", "why": "Confirms hazards are controlled"}, {"role": "Area manager", "why": "Accepts the operating risk"}], "conditions": ["Approved for 30 days, then removed or re-reviewed"], "documents": ["P&ID with the bypass marked", "Switchover SOP", "Relief valve register"], "training": ["All shift operators on the switchover sequence"], "pssr": ["Pipe class and fittings match the approved design", "Relief valve installed with shipping blind removed", "Pressure test passed", "Operators signed off on the new SOP", "Isolation points tagged"], "ifSkipped": "An under-rated bypass could rupture on startup and release process fluid near people."}, {"title": "High-temp alarm raised 10°C", "type": "process", "risk": "high", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "Raising an alarm setpoint cuts the time operators have to act before a dangerous condition.", "request": ["Current and proposed setpoint, and why", "What the alarm protects against", "Other alarms or trips on the same equipment"], "hazards": [{"hazard": "Less time to respond before the safe limit", "control": "Check response time against the new margin"}, {"hazard": "Alarm now too close to the trip", "control": "Keep a clear gap between alarm and trip"}, {"hazard": "Nuisance alarms were the real problem", "control": "Fix the root cause instead of moving the setpoint"}], "approvers": [{"role": "Process engineer", "why": "Safe operating limits"}, {"role": "Control systems engineer", "why": "Alarm and trip settings"}, {"role": "Operations manager", "why": "Operator response"}], "conditions": [], "documents": ["Alarm database", "Operating limits table", "Operator response card"], "training": ["Console operators on the new setpoint and response"], "pssr": ["New setpoint entered and tested", "Trip setting unchanged and verified", "Alarm database matches the approved value", "Operators briefed on every shift"], "ifSkipped": "Operators get the warning too late, and the equipment reaches its trip, or fails, first."}, {"title": "Control system software update", "type": "software", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "New logic can change how the plant responds to upsets, often in ways nobody notices until it matters.", "request": ["Version, list of changes, and reason", "Which loops, interlocks and screens are affected", "Test and rollback plan"], "hazards": [{"hazard": "Interlock or trip logic changed by mistake", "control": "Test every affected interlock before going live"}, {"hazard": "Screens or alarms behave differently", "control": "Review the screens with operators"}, {"hazard": "Update fails during operation", "control": "Install in a planned window with a rollback"}], "approvers": [{"role": "Control systems engineer", "why": "Logic and testing"}, {"role": "Process engineer", "why": "Effect on safe operation"}, {"role": "Operations manager", "why": "Timing and plant state"}], "conditions": ["Install only during a planned low-risk window"], "documents": ["Control logic and interlock documents", "Operator screen guide", "Backup of the old version"], "training": ["Console operators on changed screens and alarms"], "pssr": ["Interlock tests passed and signed", "Old version backed up", "Operators confirmed the screens work", "Rollback plan ready"], "ifSkipped": "A changed interlock could fail to stop the process during an upset."}, {"title": "Contractor takes over maintenance", "type": "people", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "New people bring different skills and don’t know the site’s hazards, procedures or history.", "request": ["Scope of work moving to the contractor", "Start date and handover plan", "Who supervises the contractor"], "hazards": [{"hazard": "Contractor doesn’t know site hazards", "control": "Site induction and a supervised start"}, {"hazard": "Equipment history is lost", "control": "Hand over records and known issues"}, {"hazard": "Permits and isolation done differently", "control": "Train on the site permit and LOTO system"}], "approvers": [{"role": "Maintenance manager", "why": "Scope and handover"}, {"role": "HSE", "why": "Contractor safety"}, {"role": "Contracts", "why": "Scope and responsibilities"}], "conditions": ["First month under close supervision"], "documents": ["Contractor safety plan", "Maintenance records handover", "Permit-to-work authorization list"], "training": ["Contractor staff on induction, permits and LOTO"], "pssr": ["Induction done for every contractor worker", "Permit authorizations issued", "Records handed over", "Supervisor named for each job"], "ifSkipped": "A worker who doesn’t know the site’s isolation steps could open live equipment."}, {"title": "Same-model valve replacement", "type": "equipment", "risk": "low", "dur": "permanent", "inKind": true, "inKindNote": "This looks like a replacement in kind: same model, rating and function. Most site procedures don’t need a full MOC for this, but confirm the specs really match. Even then, normal maintenance controls still apply: isolation, permit to work, inspection and testing.", "summary": "Swapping a valve for the identical model usually keeps the original design intact.", "request": ["Old and new valve model numbers", "Confirmation that rating and material are identical", "Work method and isolation"], "hazards": [{"hazard": "The new valve isn’t really identical", "control": "Check model, rating and material certificates"}, {"hazard": "Exposure while removing the old valve", "control": "Isolate, drain and purge before work"}], "approvers": [{"role": "Maintenance supervisor", "why": "Confirms it’s like-for-like"}, {"role": "Area operator", "why": "Isolation and handover"}], "conditions": [], "documents": ["Maintenance work order", "Valve record, if serial numbers are tracked"], "training": ["None needed if identical"], "pssr": ["Model and rating match the record", "Leak test passed", "Isolation removed and system handed back"], "ifSkipped": "If the “same” valve turns out to have a lower rating, it becomes a hidden change."}], "ar": [{"title": "مضخة أكبر في الخط ٣", "type": "equipment", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "مضخة بسعة أكبر ترفع التدفق والضغط على الأنابيب والسدادات والمعدات اللي انصممت للمضخة القديمة.", "request": ["بيانات المضخة القديمة والجديدة: التدفق والضغط والقدرة", "سبب التغيير والخطوط اللي تغذيها", "خطة التركيب ونقاط العزل"], "hazards": [{"hazard": "الضغط بعد المضخة أعلى من تصنيف الأنابيب أو الخزان", "control": "راجع ضغط التصميم، وأضف صمام أمان أو حدد سرعة المضخة"}, {"hazard": "تحميل زايد على الموتور والكيابل", "control": "تأكد من التغذية الكهربائية وإعدادات الحماية"}, {"hazard": "اهتزاز وإزعاج أكثر", "control": "افحص القاعدة وأضف مراقبة للاهتزاز"}, {"hazard": "لحام ورفع أحمال وقت التركيب", "control": "تصريح عمل وخطة رفع وفحص غازات"}], "approvers": [{"role": "مهندس ميكانيكا", "why": "تصميم المضخة والأنابيب"}, {"role": "مهندس كهرباء", "why": "تغذية الموتور والحماية"}, {"role": "مشرف التشغيل", "why": "حدود التشغيل"}], "conditions": [], "documents": ["رسم P&ID وبيانات المضخة", "إجراء التشغيل بالحدود الجديدة", "خطة صيانة المضخة الجديدة"], "training": ["المشغلين على التشغيل وحدود التدفق الجديدة"], "pssr": ["تم التأكد من تصنيف ضغط الخطوط", "حماية الموتور مضبوطة ومختبرة", "اتجاه الدوران مفحوص", "غطاء الكبلنق مركّب", "قراءة اهتزاز أولية مسجلة"], "ifSkipped": "الضغط الزايد ممكن يفجر خط أو سدادة ويطلع سائل العملية."}, {"title": "الشفت الليلي من ٣ مشغلين إلى ٢", "type": "people", "risk": "high", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "عدد أقل من المشغلين يعني قدرة أقل على الجولات والطوارئ والإنقاذ بالليل.", "request": ["مهام كل مشغل الحين وبعد التغيير", "سبب التغيير ومن متى", "أدوار الطوارئ اللي كانت على الشخص الثالث"], "hazards": [{"hazard": "ما فيه أحد فاضي يستجيب لو الثاني مشغول بمشكلة", "control": "راجع أدوار الطوارئ وأضف دعم عند الاستدعاء"}, {"hazard": "مهام الأماكن المغلقة أو الإنقاذ تحتاج ٣ أشخاص", "control": "امنع هالمهام بالليل أو جيب ناس زيادة"}, {"hazard": "تعب من الشغل الزايد", "control": "راجع الجولات وخل بعض الفحوصات أوتوماتيك"}, {"hazard": "شغل لحالك في مناطق بعيدة", "control": "متابعة للي يشتغل لحاله وأجهزة لاسلكي"}], "approvers": [{"role": "مدير التشغيل", "why": "مسؤول عن العدد والأحمال"}, {"role": "السلامة", "why": "الطوارئ والشغل الفردي"}, {"role": "الموارد البشرية", "why": "العقود وساعات العمل"}], "conditions": ["مراجعة بعد ٣ شهور ببيانات الحوادث وشبه الحوادث"], "documents": ["جدول الشفتات والوصف الوظيفي", "خطة الطوارئ", "إجراء الشغل الفردي"], "training": ["مشغلين الليل على الأدوار الجديدة وتمرين طوارئ"], "pssr": ["تمرين طوارئ تم بمشغلين اثنين", "الدعم عند الاستدعاء مجرب بالليل", "اللاسلكي ومتابعة الشغل الفردي شغالة", "قائمة المهام محدثة في غرفة التحكم"], "ifSkipped": "في طوارئ بالليل، شخصين ما يقدرون يسوون شغل ثلاثة، والاستجابة تتأخر."}, {"title": "مورّد جديد لمادة التنظيف", "type": "chemical", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "المنتج الجديد ممكن يتفاعل مع مواد ثانية، أو يخرب المواد، أو يحتاج حماية مختلفة.", "request": ["اسم المنتج وصحيفة بيانات السلامة (SDS)", "فين وكيف بيستخدم ويتخزن", "الكمية الموجودة في الموقع"], "hazards": [{"hazard": "يتفاعل مع مواد مستخدمة حالياً", "control": "افحص التوافق من صحيفة SDS"}, {"hazard": "يخرب السدادات أو الجوانات أو الدهانات", "control": "تأكد من توافق المواد مع المورّد"}, {"hazard": "يحتاج معدات حماية أو تهوية مختلفة", "control": "حدّث تقييم المخاطر ومعدات الحماية"}, {"hazard": "مكان تخزين غلط", "control": "خزّنه بعيد عن المواد اللي ما تتوافق معه"}], "approvers": [{"role": "السلامة / الصحة المهنية", "why": "المخاطر الصحية ومعدات الحماية"}, {"role": "مهندس عمليات أو صيانة", "why": "توافق المواد"}, {"role": "مشرف المنطقة", "why": "الاستخدام والتخزين"}], "conditions": [], "documents": ["ملف SDS وسجل المواد الكيميائية", "إجراء التنظيف", "خطة التعامل مع الانسكاب"], "training": ["عمال التنظيف على المخاطر الجديدة ومعدات الحماية والانسكاب"], "pssr": ["صحيفة SDS موجودة مكان الاستخدام", "الملصقات صحيحة على كل العبوات", "معدات الحماية المناسبة متوفرة", "عدة الانسكاب مناسبة للمنتج الجديد"], "ifSkipped": "خلط المنتج الجديد مع القديم ممكن يطلع غاز سام في مكان مغلق."}, {"dur": "temporary", "title": "خط تجاوز مؤقت، الوحدة ٢", "type": "equipment", "risk": "high", "inKind": false, "inKindNote": "", "summary": "خط تجاوز حول صمام التحكم يخلي الخط يشتغل وقت صيانة الصمام، بس يغيّر حدود الضغط في النظام.", "request": ["مسار خط التجاوز وتصنيف الأنابيب والصمامات", "ليش نحتاجه وكم مدته", "مين يشغله وكيف يتعزل"], "hazards": [{"hazard": "أنبوب التجاوز تصنيفه أقل من ضغط الخط", "control": "استخدم أنابيب وقطع بنفس تصنيف الخط"}, {"hazard": "ما فيه حماية من الضغط الزايد", "control": "ركّب صمام أمان مناسب"}, {"hazard": "ترتيب صمامات غلط وقت التحويل", "control": "اكتب إجراء تحويل خطوة بخطوة"}, {"hazard": "الخط المؤقت يصير دائم", "control": "حدد تاريخ انتهاء وشخص مسؤول عن الإزالة"}], "approvers": [{"role": "مهندس العمليات", "why": "مسؤول عن التصميم وتصنيف الضغط"}, {"role": "السلامة", "why": "يتأكد إن المخاطر تحت السيطرة"}, {"role": "مدير المنطقة", "why": "يقبل مخاطر التشغيل"}], "conditions": ["الموافقة لمدة ٣٠ يوم، وبعدها يتشال أو ينراجع"], "documents": ["رسم P&ID وعليه خط التجاوز", "إجراء التحويل", "سجل صمامات الأمان"], "training": ["كل مشغلين الشفتات على ترتيب التحويل"], "pssr": ["تصنيف الأنابيب مطابق للتصميم المعتمد", "صمام الأمان مركّب وغطاء الشحن مشال", "اختبار الضغط ناجح", "المشغلين وقعوا على الإجراء الجديد", "نقاط العزل عليها بطاقات"], "ifSkipped": "خط تجاوز تصنيفه أقل ممكن ينفجر وقت التشغيل ويطلع سائل العملية قريب من الناس."}, {"title": "رفع إنذار الحرارة ١٠ درجات", "type": "process", "risk": "high", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "رفع حد الإنذار يقلل الوقت اللي عند المشغلين يتصرفون فيه قبل الوضع الخطر.", "request": ["الحد الحالي والمقترح، وليش", "الإنذار هذا يحمي من إيش", "إنذارات أو فصل (trip) ثاني على نفس المعدة"], "hazards": [{"hazard": "وقت أقل للاستجابة قبل الحد الآمن", "control": "قارن وقت الاستجابة مع الهامش الجديد"}, {"hazard": "الإنذار صار قريب مرة من الفصل", "control": "خل فرق واضح بين الإنذار والفصل"}, {"hazard": "المشكلة الحقيقية إنذارات مزعجة", "control": "عالج السبب بدل ما تحرك الحد"}], "approvers": [{"role": "مهندس العمليات", "why": "حدود التشغيل الآمنة"}, {"role": "مهندس أنظمة التحكم", "why": "إعدادات الإنذار والفصل"}, {"role": "مدير التشغيل", "why": "استجابة المشغلين"}], "conditions": [], "documents": ["قاعدة بيانات الإنذارات", "جدول حدود التشغيل", "بطاقة استجابة المشغل"], "training": ["مشغلين غرفة التحكم على الحد الجديد والاستجابة"], "pssr": ["الحد الجديد مدخل ومختبر", "إعداد الفصل ما تغير ومتأكد منه", "قاعدة البيانات مطابقة للقيمة المعتمدة", "المشغلين انبلغوا في كل شفت"], "ifSkipped": "المشغلين يوصلهم التنبيه متأخر، والمعدة توصل للفصل أو تخرب قبل."}, {"title": "تحديث برنامج نظام التحكم", "type": "software", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "منطق جديد ممكن يغيّر طريقة تعامل المصنع مع المشاكل، وغالباً محد ينتبه إلا وقت الحاجة.", "request": ["الإصدار وقائمة التغييرات والسبب", "الحلقات والأقفال الآلية والشاشات المتأثرة", "خطة الاختبار والرجوع للنسخة القديمة"], "hazards": [{"hazard": "منطق قفل أو فصل تغيّر بالغلط", "control": "اختبر كل الأقفال المتأثرة قبل التشغيل"}, {"hazard": "الشاشات أو الإنذارات تتصرف بشكل مختلف", "control": "راجع الشاشات مع المشغلين"}, {"hazard": "التحديث يفشل وقت التشغيل", "control": "ركّبه في وقت مخطط مع خطة رجوع"}], "approvers": [{"role": "مهندس أنظمة التحكم", "why": "المنطق والاختبار"}, {"role": "مهندس العمليات", "why": "التأثير على التشغيل الآمن"}, {"role": "مدير التشغيل", "why": "التوقيت ووضع المصنع"}], "conditions": ["التركيب فقط في وقت مخطط وقليل المخاطر"], "documents": ["مستندات منطق التحكم والأقفال", "دليل شاشات المشغل", "نسخة احتياطية من الإصدار القديم"], "training": ["مشغلين غرفة التحكم على الشاشات والإنذارات المتغيرة"], "pssr": ["اختبارات الأقفال ناجحة وموقعة", "النسخة القديمة محفوظة", "المشغلين أكدوا إن الشاشات شغالة", "خطة الرجوع جاهزة"], "ifSkipped": "قفل متغير ممكن ما يوقف العملية وقت المشكلة."}, {"title": "مقاول يستلم الصيانة", "type": "people", "risk": "medium", "dur": "permanent", "inKind": false, "inKindNote": "", "summary": "ناس جدد بمهارات مختلفة، وما يعرفون مخاطر الموقع وإجراءاته وتاريخه.", "request": ["نطاق الشغل اللي بينتقل للمقاول", "تاريخ البدء وخطة التسليم", "مين يشرف على المقاول"], "hazards": [{"hazard": "المقاول ما يعرف مخاطر الموقع", "control": "تعريف بالموقع وبداية تحت إشراف"}, {"hazard": "ضياع معلومات تاريخ المعدات", "control": "سلّم السجلات والمشاكل المعروفة"}, {"hazard": "خطوات التصاريح والعزل تنعمل بطريقة ثانية", "control": "تدريب على نظام التصاريح وLOTO في الموقع"}], "approvers": [{"role": "مدير الصيانة", "why": "النطاق والتسليم"}, {"role": "السلامة", "why": "سلامة المقاول"}, {"role": "العقود", "why": "النطاق والمسؤوليات"}], "conditions": ["أول شهر تحت إشراف قريب"], "documents": ["خطة سلامة المقاول", "تسليم سجلات الصيانة", "قائمة المخولين بتصاريح العمل"], "training": ["موظفين المقاول على التعريف بالموقع والتصاريح وLOTO"], "pssr": ["التعريف تم لكل موظفين المقاول", "صلاحيات التصاريح انصدرت", "السجلات انسلمت", "مشرف محدد لكل شغلة"], "ifSkipped": "عامل ما يعرف خطوات العزل في الموقع ممكن يفتح معدة فيها طاقة."}, {"title": "تبديل صمام بنفس الموديل", "type": "equipment", "risk": "low", "dur": "permanent", "inKind": true, "inKindNote": "يبان إنه استبدال بنفس المواصفات: نفس الموديل والتصنيف والوظيفة. أغلب إجراءات المواقع ما تطلب إدارة تغيير كاملة لهذا، بس تأكد إن المواصفات فعلاً متطابقة. وحتى لو ما احتاج، ضوابط الصيانة العادية لازم تنطبق: العزل، وتصريح العمل، والفحص، والاختبار.", "summary": "تبديل صمام بنفس الموديل بالضبط عادة يحافظ على التصميم الأصلي.", "request": ["رقم موديل الصمام القديم والجديد", "تأكيد إن التصنيف والمادة نفسها", "طريقة الشغل والعزل"], "hazards": [{"hazard": "الصمام الجديد مو نفسه فعلاً", "control": "افحص الموديل والتصنيف وشهادات المادة"}, {"hazard": "تعرّض وقت فك الصمام القديم", "control": "اعزل وفرّغ ونظّف الخط قبل الشغل"}], "approvers": [{"role": "مشرف الصيانة", "why": "يتأكد إنه بنفس المواصفات"}, {"role": "مشغل المنطقة", "why": "العزل والتسليم"}], "conditions": [], "documents": ["أمر عمل الصيانة", "سجل الصمام لو رقمه التسلسلي متابع"], "training": ["ما يحتاج لو متطابق"], "pssr": ["الموديل والتصنيف مطابقين للسجل", "اختبار التسريب ناجح", "العزل انشال والنظام انسلم"], "ifSkipped": "لو الصمام «نفسه» طلع تصنيفه أقل، يصير تغيير مخفي."}]};
+let exIdx = 0, exKey = '';
+function exContent(d){
+  const key = d ? lang + exIdx : 'default';
+  if (key === exKey) return; exKey = key;
+  const dr = d ? [formDrawing(), riskDrawing(d.hazards.length), approvalDrawing(d.approvers.length), updateDrawing(d.documents.length, d.training.length), pssrDrawing(d.pssr.length)]
+               : [formDrawing(), riskDrawing(4), approvalDrawing(3), updateDrawing(3, 1), pssrDrawing(8)];
+  for (let i = 0; i < 5; i++) $('skc' + i).innerHTML = `<g style="color:var(--line)">${dr[i].b}</g><g class="cdone" style="color:var(--ink)">${dr[i].b}${dr[i].a}</g>`;
+}
+/* ---------- scenes ---------- */
+const SEQ = ['hook', 'rise', 's0', 's1', 's2', 's3', 's4', 'complete', 'turn', 'f0', 'f1', 'f2', 'f3', 'f4', 'f5', 'h74', 'h75', 'h92', 'hNow', 'exPick', 'e_ov', 'e0', 'e1', 'e2', 'e3', 'e4', 'e_done'];
+const N = SEQ.length, PICK = SEQ.indexOf('exPick'), DONE = SEQ.indexOf('e_done');
+const isEx = id => id === 'e_ov' || id === 'e_done' || (id[0] === 'e' && id.length === 2);
+function cam(z, fx, fy, cy = 250){ $('cam').style.transform = `translate(${(180 - fx * z).toFixed(1)}px,${(cy - fy * z).toFixed(1)}px) scale(${z})`; }
+function setLayers(fn){ for (let i = 0; i < 5; i++){ const e = $('sk' + i), r = fn(i); e.setAttribute('class', 'sk ' + r.cls); e.style.transform = `translate(0px,${r.y}px)`; } }
+function baseCls(c){ $('base').setAttribute('class', 'sk ' + c); }
+const collapsed = i => ({cls: 'hid', y: SY[5] - 8 - (4 - i) * 3});
+let dropRun = 0;
+function hideDot(){ dropRun++; $('dot').style.opacity = 0; $('dotG').style.opacity = 0; }
+function scene(k, fresh){
+  const id = SEQ[k];
+  amb(['turn', 'f0', 'f1', 'f2', 'f3', 'f5', 'h74', 'h75'].includes(id));
+  $('app').style.setProperty('--sh', (id[0] === 'e' && id.length === 2) ? '42%' : id === 'exPick' ? '36%' : (id === 'e_ov' || id === 'e_done') ? '48%' : '56%');
+  exContent(isEx(id) ? EX[lang][exIdx] : null);
+  hideDot();
+  $('axis').style.strokeDashoffset = ['complete', 'e_done', 'exPick', 'hNow'].includes(id) ? 0 : 1;
+  $('drop').style.strokeDashoffset = (id === 'f3' || id === 'f4') ? 0 : 1;
+  document.querySelectorAll('.guide').forEach(g => g.style.opacity = ['hook', 'f0', 'f1', 'f2'].includes(id) ? 0 : 1);
+  if (id === 'hook'){
+    setLayers(collapsed); baseCls(''); labels(false); cam(1.7, 100, SY[5] - 10, 250);
+    [$('dot'), $('dotG')].forEach(e => { e.setAttribute('cx', CEN[0]); e.setAttribute('cy', SY[5] - 70); e.style.fill = 'var(--blue)'; e.style.opacity = 1; });
+  } else if (id === 'rise'){
+    setLayers(i => ({cls: '', y: SY[i]})); baseCls(''); labels(false); cam(1, 180, 270);
+  } else if (id[0] === 's' && id.length === 2){
+    const st = +id[1];
+    setLayers(i => ({cls: i < st ? 'done dim' : i === st ? 'cur' : 'dim', y: SY[i] - (i === st ? 12 : 0)}));
+    baseCls(''); labels(false); cam(1.2, 190, SY[st] + 20, 240);
+  } else if (id === 'complete'){
+    setLayers(i => ({cls: 'done', y: SY[i]})); baseCls(fresh ? '' : 'ok'); labels(false); cam(1, 180, 270);
+    if (fresh) setTimeout(() => { if (SEQ[cur] === 'complete') runDrop(true, false, null); }, RM ? 0 : 500);
+  } else if (id === 'turn'){
+    setLayers(i => ({cls: 'ghost', y: SY[i]})); baseCls('flix'); labels('flix'); cam(1, 180, 270);
+  } else if (id === 'f0' || id === 'f1' || id === 'f2'){
+    setLayers(i => ({cls: 'ghost', y: SY[i]}));
+    baseCls('flix' + (id !== 'f0' ? ' crack' : '') + (id === 'f2' ? ' gone pipe' : ''));
+    labels('flix'); cam(2.1, 70, SY[5] + 14, 230);
+  } else if (id === 'f3' || id === 'f4'){
+    setLayers(i => ({cls: 'ghost miss', y: SY[i]}));
+    baseCls('flix gone pipe' + (id === 'f4' && !fresh ? ' boom bad' : ''));
+    if (id === 'f4' && fresh){ duck(); setTimeout(() => { if (SEQ[cur] !== 'f4') return; baseCls('flix gone pipe boom bad'); sfx('boom'); buzz([80, 40, 160]); bang(); }, RM ? 0 : 450); }
+    labels(true); if (id === 'f3') cam(1, 180, 270); else cam(1.35, 110, SY[5] - 30, 250);
+  } else if (id === 'f5'){
+    setLayers(i => ({cls: 'ghost miss', y: SY[i]})); baseCls('flix gone pipe boom bad'); labels(true); cam(1, 180, 270);
+  } else if (id === 'h74'){
+    setLayers(i => ({cls: 'ghost miss', y: SY[i]})); baseCls('flix gone pipe boom bad'); labels(true); cam(1.15, 150, 330, 250);
+  } else if (id === 'h75'){
+    setLayers(i => ({cls: 'ghost', y: SY[i]})); baseCls('flix gone pipe bad'); labels('flix'); cam(1.9, 70, SY[5] + 14, 230);
+  } else if (id === 'h92'){
+    setLayers(i => ({cls: 'ghost', y: SY[i]})); baseCls(''); labels(false); cam(1, 180, 270);
+    if (fresh) for (let i = 4; i >= 0; i--) setTimeout(() => { if (SEQ[cur] !== 'h92') return; const e = $('sk' + i); e.setAttribute('class', 'sk'); sfx('lock', 4 - i); }, RM ? 0 : 250 + (4 - i) * 260);
+    else setLayers(i => ({cls: '', y: SY[i]}));
+  } else if (id === 'hNow'){
+    setLayers(i => ({cls: 'done', y: SY[i]})); baseCls('ok'); labels(false); cam(1, 180, 270);
+  } else if (id === 'exPick'){
+    setLayers(i => ({cls: 'done', y: SY[i]})); baseCls(''); labels(false); cam(0.9, 180, 270, 236);
+  } else if (id === 'e_ov'){
+    setLayers(i => ({cls: '', y: SY[i]})); baseCls(''); labels(false); cam(1, 180, 270, 250);
+    [$('dot'), $('dotG')].forEach(e => { e.setAttribute('cx', CEN[0]); e.setAttribute('cy', SY[0] + CEN[1] - 48); e.style.fill = 'var(--blue)'; e.style.opacity = 1; });
+  } else if (id[0] === 'e' && id.length === 2){
+    const st = +id[1];
+    setLayers(i => ({cls: i < st ? 'done dim' : i === st ? 'cur' : 'dim', y: SY[i] - (i === st ? 12 : 0)}));
+    baseCls(''); labels(false); cam(1.25, 190, SY[st] + 20, 205);
+  } else if (id === 'e_done'){
+    setLayers(i => ({cls: 'done', y: SY[i]})); baseCls(fresh ? '' : 'ok'); labels(false); cam(1, 180, 270, 250);
+    if (fresh) setTimeout(() => { if (SEQ[cur] === 'e_done') runDrop(true, false, null); }, RM ? 0 : 350);
+  }
+  if (fresh){
+    if (id === 'rise') for (let i = 0; i < 5; i++) setTimeout(() => sfx('lock', i), i * 140);
+    if ((id[0] === 's' || id[0] === 'e') && id.length === 2) sfx('lock', +id[1]);
+    if (id === 'hNow') sfx('power');
+    if (id === 'f1') sfx('crack');
+    if (id === 'f2') sfx('pipe');
+    if (id === 'f3') sfx('thud');
+
+  }
+}
+function runDrop(yes, needs, after){
+  const run = ++dropRun;
+  if (!yes) setLayers(i => ({cls: 'ghost', y: SY[i]})); else setLayers(i => ({cls: '', y: SY[i]}));
+  baseCls('');
+  const y0 = SY[0] + CEN[1] - 50, y1 = SY[5] + CEN[1];
+  const dur = RM ? 1 : (yes ? 2000 : 900), t0 = performance.now();
+  const dot = $('dot'), dg = $('dotG');
+  dot.style.fill = dg.style.fill = yes ? 'var(--blue)' : (needs ? 'var(--red)' : 'var(--ok)');
+  const passed = new Set();
+  function step(now){
+    if (run !== dropRun) return;
+    const p = Math.min(1, (now - t0) / dur), y = y0 + (y1 - y0) * (yes ? p : p * p);
+    [dot, dg].forEach(el => { el.setAttribute('cx', CEN[0]); el.setAttribute('cy', y.toFixed(1)); el.style.opacity = 1; });
+    if (yes) for (let i = 0; i < 5; i++){ if (!passed.has(i) && y >= SY[i] + CEN[1] - 4){ passed.add(i); const el = $('sk' + i); el.classList.add('pass'); el.style.transform = `translate(0px,${SY[i] - 6}px)`; setTimeout(() => { el.style.transform = `translate(0px,${SY[i]}px)`; }, 260); sfx('lock', i); } }
+    if (p < 1){ requestAnimationFrame(step); return; }
+    dot.style.opacity = 0; dg.style.opacity = 0;
+    if (!yes && needs){ baseCls('boom bad'); sfx('boom'); buzz([60, 40, 120]); bang(); }
+    else { baseCls('ok'); if (yes) sfx('power'); }
+    if (after) setTimeout(after, RM ? 0 : 450);
+  }
+  requestAnimationFrame(step);
+}
+function bang(){
+  if (RM) return;
+  const f = $('flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
+  const a = $('app'); a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
+}
+
+/* ---------- slides ---------- */
+let cur = 0, gi = 0, answers = [], busy = false;
+function slides(){
+  T = STR[lang];
+  document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('brand').innerHTML = T.brand; $('bLang').textContent = T.lang; $('tapHint').firstChild.textContent = T.tap;
+  $('bar').innerHTML = Array.from({length: N}, () => '<i><b></b></i>').join('');
+  let h = '';
+  const txt = (k, t) => `<section class="sl" data-k="${k}">${t[0] ? `<p class="${t[3] ? 'yr' : 'kick'}">${esc(t[0])}</p>` : ''}<p class="big">${t[1]}</p>${t[2] ? `<p class="sub">${t[2]}</p>` : ''}</section>`;
+  SEQ.forEach((id, k) => {
+    if (T.t[id]) h += txt(k, T.t[id]);
+    else if (id[0] === 's' && id.length === 2){ const i = +id[1]; h += `<section class="sl" data-k="${k}"><p class="kick">${esc(T.stepWord(i + 1))}</p><p class="big">${esc(T.steps[i][0])}</p><p class="sub">${esc(T.steps[i][1])}</p></section>`; }
+  });
+  h += `<section class="sl" data-k="${PICK}"><p class="kick">${esc(T.ex.pickK)}</p><p class="big" style="font-size:clamp(22px,6.4vw,28px)">${esc(T.ex.pickB)}</p><div class="exList" id="exList"></div></section>`;
+  SEQ.forEach((id, k) => { if (isEx(id)) h += `<section class="sl ex" data-k="${k}" id="sl_${id}"></section>`; });
+  $('slides').innerHTML = h;
+  $('exList').onclick = e => { const b = e.target.closest('.exb'); if (!b) return; exIdx = +b.dataset.i; go(PICK + 1); };
+  show(cur, false);
+}
+function show(k, fresh){
+  document.querySelectorAll('.sl').forEach(s => s.classList.toggle('on', +s.dataset.k === k));
+  [...$('bar').children].forEach((b, i) => b.className = i < k ? 'done' : i === k ? 'cur' : '');
+  const inter = k === PICK || k === DONE;
+  $('zPrev').style.display = $('zNext').style.display = inter ? 'none' : 'block';
+  $('tapHint').style.opacity = inter ? 0 : 1;
+  scene(k, fresh);
+  renderEx(k);
+}
+function go(k){
+  k = Math.max(0, Math.min(N - 1, k));
+  if (k === cur) return;
+  cur = k; busy = false; show(k, true);
+  if (SEQ[k] !== 'f4') sfx('tick');
+  try { history.replaceState(null, '', '#p' + (k + 1)); } catch(e){}
+}
+
+/* ---------- examples: walk one change through the layers ---------- */
+function renderEx(k){
+  const id = SEQ[k], X = T.ex;
+  if (id === 'exPick'){
+    $('exList').innerHTML = EX[lang].map((d, i) => `<button class="exb${i === exIdx ? ' on' : ''}" data-i="${i}"><b>${esc(d.title)}</b><small class="${d.risk === 'high' ? 'red' : d.risk === 'medium' ? 'amb' : 'grn'}">${esc(X.ty[d.type] || d.type)} · ${esc(X.rk[d.risk])}</small></button>`).join('');
+    return;
+  }
+  if (!isEx(id)) return;
+  const d = EX[lang][exIdx], el = $('sl_' + id), A = X.arrow;
+  const li = (m, cls, main, sub) => `<li><span class="m ${cls}">${m}</span><span>${esc(main)}${sub ? `<span class="xc">${esc(sub)}</span>` : ''}</span></li>`;
+  const hd = t => `<li class="hd">${esc(t)}</li>`;
+  let h = '';
+  if (id === 'e_ov'){
+    h = `<p class="kick">${esc(X.change(exIdx + 1))} · <span class="${d.risk === 'high' ? 'red' : d.risk === 'medium' ? 'amb' : 'grn'}">${esc(X.rk[d.risk])}</span></p><p class="big" style="font-size:clamp(24px,7vw,30px)">${esc(d.title)}</p><p class="sub">${esc(d.summary)}</p>${d.inKind ? `<div class="note"><b>${esc(X.inKind)}</b> ${esc(d.inKindNote)}</div>` : ''}`;
+  } else if (id === 'e_done'){
+    h = `<p class="kick">${esc(d.title)}</p><p class="big grn" style="font-size:clamp(26px,7.4vw,32px)">${esc(X.done)}</p><div class="warn"><b>${esc(X.skipL)}</b> ${esc(d.ifSkipped)}</div><div class="row2"><button class="btn pri" id="exAgain">${esc(X.another)}</button><button class="btn sec" id="exStart">${esc(X.start)}</button></div>`;
+  } else {
+    const i = +id[1];
+    let items = '';
+    if (i === 0) items = hd(X.ls.req) + d.request.map(x => li('•', 'blu', x)).join('');
+    if (i === 1) items = hd(X.ls.haz) + d.hazards.map(x => li('!', 'red', x.hazard, A + ' ' + x.control)).join('');
+    if (i === 2) items = hd(X.ls.who) + d.approvers.map(x => li('✓', 'grn', x.role, x.why)).join('') + (d.conditions.length ? hd(X.ls.cond) + d.conditions.map(x => li('◆', 'blu', x)).join('') : '');
+    if (i === 3) items = hd(X.ls.docs) + d.documents.map(x => li('▤', 'blu', x)).join('') + hd(X.ls.train) + d.training.map(x => li('✓', 'grn', x)).join('');
+    if (i === 4) items = hd(X.ls.pssr) + d.pssr.map(x => li('☑', 'grn', x)).join('');
+    h = `<p class="kick">${esc(d.title)} · ${esc(T.stepWord(i + 1))}</p><p class="big" style="font-size:clamp(24px,7vw,30px)">${esc(T.steps[i][0])}</p><ul class="xl">${items}</ul>`;
+  }
+  el.innerHTML = h;
+  if (id === 'e_done'){ $('exAgain').onclick = () => go(PICK); $('exStart').onclick = () => go(0); }
+}
+
+/* ---------- navigation ---------- */
+const fwd = () => go(cur + 1), back = () => go(cur - 1);
+$('zNext').onclick = fwd; $('zPrev').onclick = back;
+let sx = null, sy = 0;
+$('app').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+$('app').addEventListener('touchend', e => {
+  if (sx === null || cur === PICK || cur === DONE) { sx = null; return; }
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) < 60 || Math.abs(dx) < 1.6 * Math.abs(dy)) return;
+  ((lang === 'ar') ? dx > 0 : dx < 0) ? fwd() : back();
+}, {passive: true});
+document.addEventListener('keydown', e => {
+  const nx = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', pv = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+  if ((e.key === nx || e.key === ' ') && cur !== PICK && cur !== DONE){ e.preventDefault(); fwd(); }
+  else if (e.key === pv) back();
+});
+$('bLang').onclick = () => { lang = lang === 'en' ? 'ar' : 'en'; slides(); };
+
+/* ---------- sound: modelled on real materials, used sparingly ---------- */
+let sound = false, AC = null, master = null, wet = null, nb = null, ambG = null, ambWant = false;
+function impulse(sec, decay){
+  const len = Math.floor(AC.sampleRate * sec), b = AC.createBuffer(2, len, AC.sampleRate);
+  for (let c = 0; c < 2; c++){ const d = b.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay); }
+  return b;
+}
+function initAudio(){
+  if (AC) return;
+  const Cx = window.AudioContext || window.webkitAudioContext; if (!Cx) return;
+  AC = new Cx();
+  const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+  master = AC.createGain(); master.gain.value = 0; master.connect(comp); comp.connect(AC.destination);
+  const conv = AC.createConvolver(); conv.buffer = impulse(1.8, 2.8);           // a large hall / plant room
+  wet = AC.createGain(); wet.gain.value = .22; wet.connect(conv); conv.connect(master);
+  nb = AC.createBuffer(1, AC.sampleRate * 3, AC.sampleRate);
+  const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  // factory room tone: low air + faint mains hum (only during the 1974 part)
+  const src = AC.createBufferSource(); src.buffer = nb; src.loop = true;
+  const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240;
+  const hum = AC.createOscillator(); hum.frequency.value = 50; const hg = AC.createGain(); hg.gain.value = .12;
+  ambG = AC.createGain(); ambG.gain.value = 0;
+  src.connect(lp); lp.connect(ambG); hum.connect(hg); hg.connect(ambG); ambG.connect(master); ambG.connect(wet);
+  src.start(); hum.start();
+}
+const Rv = (v, j = .06) => v * (1 + (Math.random() * 2 - 1) * j);   // small variation so repeats never sound copied
+function bus(node, send){ node.connect(master); if (send){ const s = AC.createGain(); s.gain.value = send; node.connect(s); s.connect(wet); } }
+function ping(f, dur, g, t0, send = .25){
+  const o = AC.createOscillator(), e = AC.createGain(); o.frequency.value = f;
+  e.gain.setValueAtTime(.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + .002); e.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(e); bus(e, send); o.start(t0); o.stop(t0 + dur + .05);
+}
+function grain(dur, g, t0, type, f, q = .8, to, send = .25, att = .001){
+  const s = AC.createBufferSource(); s.buffer = nb;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.setValueAtTime(f, t0); if (to) fl.frequency.exponentialRampToValueAtTime(to, t0 + dur); fl.Q.value = q;
+  const e = AC.createGain(); e.gain.setValueAtTime(.0001, t0); e.gain.exponentialRampToValueAtTime(g, t0 + att); e.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  s.connect(fl); fl.connect(e); bus(e, send); s.start(t0, Math.random() * 2); s.stop(t0 + dur + .05);
+}
+// struck metal: inharmonic partials of a free bar, not musical notes
+function metal(f, dur, g, t0, send = .35){ [1, 2.76, 5.40, 8.93].forEach((r, i) => ping(Rv(f * r, .015), dur / (1 + i * .6), g / (1 + i * 1.3), t0, send)); }
+function sfx(n){
+  if (!sound || !AC) return;
+  const t = AC.currentTime + .005;
+  if (n === 'lock'){            // a mechanical latch: click transient + small body + soft thump
+    grain(.012, Rv(.3, .15), t, 'highpass', Rv(2800, .12), .7, null, .12);
+    [Rv(760, .06), Rv(1930, .06), Rv(3420, .06)].forEach((f, k) => ping(f, .06 / (1 + k * .5), .06 / (1 + k), t + .002, .1));
+    ping(Rv(115, .06), .07, .16, t, .04);
+  }
+  if (n === 'crack'){           // metal giving way: a burst of tiny fractures + a faint stressed ring
+    for (let k = 0; k < 8; k++) grain(.006 + Math.random() * .01, Rv(.28, .35), t + Math.random() * .2 + k * .014, 'highpass', Rv(2400, .35), .6, null, .3);
+    metal(Rv(640, .04), .8, .04, t + .03, .45); ping(Rv(85, .05), .25, .1, t, .1);
+  }
+  if (n === 'pipe'){            // two flange clanks as the pipe is fitted, with a short scrape between
+    metal(Rv(310, .03), 1.3, .15, t + .5, .45);
+    grain(.45, .035, t + .6, 'bandpass', 1800, 2, 900, .2, .12);
+    metal(Rv(292, .03), 1.2, .12, t + 1.3, .45);
+  }
+  if (n === 'thud'){ ping(Rv(68, .04), .55, .42, t, .3); grain(.28, .22, t, 'lowpass', 500, .7, 120, .3); }
+  if (n === 'boom'){            // crack, sub-bass body, rumble, then falling debris
+    grain(.04, .9, t, 'highpass', 900, .5, null, .45);
+    const o = AC.createOscillator(), e = AC.createGain();
+    o.frequency.setValueAtTime(48, t); o.frequency.exponentialRampToValueAtTime(26, t + 2);
+    e.gain.setValueAtTime(.0001, t); e.gain.exponentialRampToValueAtTime(.8, t + .01); e.gain.exponentialRampToValueAtTime(.0001, t + 2.2);
+    o.connect(e); bus(e, .5); o.start(t); o.stop(t + 2.3);
+    grain(2.8, .7, t, 'lowpass', 1800, .6, 70, .6, .004);
+    for (let k = 0; k < 28; k++){ const tk = t + .25 + Math.pow(Math.random(), 1.6) * 2.5; grain(.006 + Math.random() * .02, .04 + Math.random() * .11 * Math.max(.1, 1 - (tk - t) / 2.9), tk, 'highpass', 1500 + Math.random() * 3200, .5, null, .4); }
+  }
+  if (n === 'power'){           // relay clack, then equipment hum coming up
+    grain(.01, .22, t, 'highpass', 3000, .7, null, .1); ping(Rv(1400, .05), .03, .08, t, .1);
+    [100, 200].forEach((f, k) => { const o = AC.createOscillator(), e = AC.createGain(); o.frequency.value = f;
+      e.gain.setValueAtTime(.0001, t + .05); e.gain.exponentialRampToValueAtTime(.035 / (k + 1), t + .35); e.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+      o.connect(e); bus(e, .2); o.start(t); o.stop(t + 1.6); });
+  }
+}
+function amb(on){ ambWant = on; if (!AC || !ambG) return; ambG.gain.setTargetAtTime(on && sound ? .03 : 0, AC.currentTime, on ? .8 : .25); }
+function duck(){ if (AC && ambG) ambG.gain.setTargetAtTime(0, AC.currentTime, .03); }
+function buzz(p){ if (sound && navigator.vibrate){ try { navigator.vibrate(p); } catch(e){} } }
+$('bSnd').onclick = e => { e.stopPropagation(); initAudio(); sound = !sound; if (AC){ if (sound) AC.resume(); master.gain.setTargetAtTime(sound ? .9 : 0, AC.currentTime, .02); amb(ambWant); } $('bSnd').textContent = sound ? '🔊' : '🔇'; };
+
+build();
+const hm = /#p(\d+)/.exec(location.hash);
+cur = hm ? Math.max(0, Math.min(PICK, +hm[1] - 1)) : 0;
+slides();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => scene(cur, false));
+})();
+</script>
+</body>
+</html>
