@@ -15,3 +15,7 @@ Management of Change (MOC), told as an interactive story on an exploded five-lay
 English and Arabic. Works on phone: tap or swipe to move.
 
 The examples are general good practice. Always follow your own site's MOC procedure.
+
+Made by **B/A THE RULE**: every safety rule has a history.
+
+**Live:** https://in2ifo-lang.github.io/moc-stories/
